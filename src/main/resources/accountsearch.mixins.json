@@ -1,0 +1,11 @@
+{
+  "required": true,
+  "package": "com.argouo3441.accountsearch.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": [
+    "AccountsScreenMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
