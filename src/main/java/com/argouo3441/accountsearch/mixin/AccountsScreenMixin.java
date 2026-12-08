@@ -13,6 +13,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
@@ -23,30 +24,60 @@ public abstract class AccountsScreenMixin extends WindowScreen {
     @Unique
     private static String accountSearch = "";
 
+    @Unique
+    private static int accountSearchCursor = -1;
+
     public AccountsScreenMixin(GuiTheme theme, String title) {
         super(theme, title);
     }
 
-    // Start with an empty search every time the screen is opened.
+    @Unique
+    private static int accountsearch$getCursor(WTextBox box) {
+        try {
+            Field f = WTextBox.class.getDeclaredField("cursor");
+            f.setAccessible(true);
+            return f.getInt(box);
+        } catch (Exception e) {
+            return -1;
+        }
+    }
+
+    @Unique
+    private static void accountsearch$setCursor(WTextBox box, int pos) {
+        try {
+            Field f = WTextBox.class.getDeclaredField("cursor");
+            f.setAccessible(true);
+            f.setInt(box, pos);
+        } catch (Exception e) {
+            box.setCursorMax();
+        }
+    }
+
     @Inject(method = "<init>", at = @At("RETURN"))
     private void accountsearch$resetQuery(CallbackInfo ci) {
         accountSearch = "";
+        accountSearchCursor = -1;
     }
 
-    // Add the search box above the account list.
     @Inject(method = "initWidgets", at = @At("HEAD"))
     private void accountsearch$addSearchBox(CallbackInfo ci) {
         WTextBox box = add(theme.textBox(accountSearch, "Search accounts...")).expandX().widget();
         box.setFocused(true);
-        box.setCursorMax(); // oops
+
+        if (accountSearchCursor >= 0 && accountSearchCursor <= accountSearch.length()) {
+            accountsearch$setCursor(box, accountSearchCursor);
+        } else {
+            box.setCursorMax();
+        }
+
         box.action = () -> {
             accountSearch = box.get();
+            accountSearchCursor = accountsearch$getCursor(box);
             clear();
-            initWidgets(); // same rebuild pattern the screen uses itself
+            initWidgets();
         };
     }
-
-    // Only iterate over accounts whose name contains the query.
+    
     @Redirect(
         method = "initWidgets",
         at = @At(
