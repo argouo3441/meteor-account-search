@@ -1,3 +1,3 @@
 ## Meteor Accounts list searchbar
 
-%100 vibecoded!!!
+100% vibecoded!!!
