@@ -1,24 +1,20 @@
 {
   "schemaVersion": 1,
-  "id": "addon-template",
+  "id": "account-search",
   "version": "${version}",
-  "name": "Addon Template",
-  "description": "An addon template for Meteor Client addons.",
+  "name": "account search",
+  "description": "adds a search box to meteor's accounts screen",
   "authors": [
-    "seasnail"
+    "argouo3441"
   ],
-  "contact": {
-    "sources": "https://github.com/MeteorDevelopment/meteor-addon-template"
-  },
-  "icon": "assets/template/icon.png",
   "environment": "client",
   "entrypoints": {
     "meteor": [
-      "com.example.addon.AddonTemplate"
+      "com.argouo3441.accountsearch.AccountSearchAddon"
     ]
   },
   "mixins": [
-    "addon-template.mixins.json"
+    "accountsearch.mixins.json"
   ],
   "custom": {
     "meteor-client:color": "225,25,25",
