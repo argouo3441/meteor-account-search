@@ -23,6 +23,10 @@ public abstract class AccountsScreenMixin extends WindowScreen {
     @Unique
     private static String accountSearch = "";
 
+    // skidded from meteor
+    @Unique
+    private WTextBox accountsearch$box;
+
     public AccountsScreenMixin(GuiTheme theme, String title) {
         super(theme, title);
     }
@@ -30,18 +34,23 @@ public abstract class AccountsScreenMixin extends WindowScreen {
     @Inject(method = "<init>", at = @At("RETURN"))
     private void accountsearch$resetQuery(CallbackInfo ci) {
         accountSearch = "";
+        accountsearch$box = null;
     }
 
+    // skidded logic from meteor
     @Inject(method = "initWidgets", at = @At("HEAD"))
     private void accountsearch$addSearchBox(CallbackInfo ci) {
-        WTextBox box = add(theme.textBox(accountSearch, "Search accounts...")).expandX().widget();
-        box.setFocused(true);
-        box.setCursorMax();
-        box.action = () -> {
-            accountSearch = box.get();
-            clear();
-            initWidgets(); 
-        };
+        if (accountsearch$box == null) {
+            WTextBox box = theme.textBox(accountSearch, "Search accounts...");
+            box.setFocused(true);
+            box.action = () -> {
+                accountSearch = box.get();
+                clear();
+                initWidgets(); // same rebuild pattern the screen uses itself
+            };
+            accountsearch$box = box;
+        }
+        add(accountsearch$box).expandX();
     }
 
     @Redirect(
