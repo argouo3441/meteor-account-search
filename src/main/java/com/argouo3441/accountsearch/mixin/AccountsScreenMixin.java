@@ -23,7 +23,6 @@ public abstract class AccountsScreenMixin extends WindowScreen {
     @Unique
     private static String accountSearch = "";
 
-    // skidded from meteor
     @Unique
     private WTextBox accountsearch$box;
 
@@ -37,7 +36,6 @@ public abstract class AccountsScreenMixin extends WindowScreen {
         accountsearch$box = null;
     }
 
-    // skidded logic from meteor
     @Inject(method = "initWidgets", at = @At("HEAD"))
     private void accountsearch$addSearchBox(CallbackInfo ci) {
         if (accountsearch$box == null) {
@@ -46,7 +44,7 @@ public abstract class AccountsScreenMixin extends WindowScreen {
             box.action = () -> {
                 accountSearch = box.get();
                 clear();
-                initWidgets(); // same rebuild pattern the screen uses itself
+                initWidgets();
             };
             accountsearch$box = box;
         }
