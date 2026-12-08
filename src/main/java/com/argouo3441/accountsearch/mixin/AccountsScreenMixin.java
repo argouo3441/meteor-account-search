@@ -38,6 +38,7 @@ public abstract class AccountsScreenMixin extends WindowScreen {
     private void accountsearch$addSearchBox(CallbackInfo ci) {
         WTextBox box = add(theme.textBox(accountSearch, "Search accounts...")).expandX().widget();
         box.setFocused(true);
+        box.setCursorMax(); // oops
         box.action = () -> {
             accountSearch = box.get();
             clear();
